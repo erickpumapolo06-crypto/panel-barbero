@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UrbanCut | Panel de administración</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+    <!-- PANTALLA DE BIENVENIDA -->
+    <section id="welcomeScreen" class="welcome-screen" aria-label="Bienvenida al panel de administración">
+        <div class="welcome-photo" role="img" aria-label="Interior de una barbería moderna"></div>
+
+        <div class="welcome-content">
+            <div class="welcome-brand">
+                <div class="welcome-logo" aria-hidden="true">✂</div>
+                <h1>URBANCUT</h1>
+                <p class="welcome-subtitle">BARBER STUDIO</p>
+            </div>
+
+            <div class="welcome-message">
+                <h2>¡Bienvenido!</h2>
+                <p>
+                    Ingresa para gestionar tus citas,
+                    <br class="desktop-break">
+                    clientes y servicios.
+                </p>
+            </div>
+
+            <button id="enterPanelButton" class="welcome-button" type="button">
+                <span>Ingresar al panel</span>
+                <span class="welcome-arrow" aria-hidden="true">→</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- PANEL ADMINISTRATIVO -->
+    <div id="adminPanel" class="admin-panel" hidden>
+
+        <!-- BARRA LATERAL -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">✂</div>
+                <div>
+                    <h2>URBANCUT</h2>
+                    <span>BARBER STUDIO</span>
+                </div>
+            </div>
+
+            <nav>
+                <a href="#" class="nav-link active" data-view="appointments">
+                    📅 Citas
+                </a>
+
+                <a href="#" class="nav-link" data-view="clients">
+                    👥 Clientes
+                </a>
+
+                <a href="#" class="nav-link" data-view="incomes">
+                    💰 Ingresos
+                </a>
+
+                <a href="#" class="nav-link" data-view="settings">
+                    ⚙️ Configuración
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span class="status-dot"></span>
+                <span>Panel conectado</span>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+
+            <!-- ENCABEZADO -->
+            <header class="topbar">
+                <div>
+                    <h1 id="pageTitle">Panel de citas</h1>
+                    <p id="pageDescription">
+                        Administra las reservas de tu barbería.
+                    </p>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="barber-profile">
+                        <div class="avatar">B</div>
+                        <span>Barbero</span>
+                    </div>
+
+                    <button id="exitPanelButton" class="exit-panel-button" type="button">
+                        <span class="exit-icon">↪</span>
+                        <span>Salir</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- =====================================
+                 VISTA DE CITAS
+            ====================================== -->
+            <div id="appointmentsView">
+
+                <section class="dashboard">
+
+    <div class="summary-card">
+        <span>Citas de hoy</span>
+        <strong id="todayCount">0</strong>
+    </div>
+
+    <div class="summary-card">
+        <span>Completadas</span>
+        <strong id="completedCount">0</strong>
+    </div>
+
+    <div class="summary-card">
+        <span>Pendientes</span>
+        <strong id="pendingCount">0</strong>
+    </div>
+
+</section>
+
+<section class="appointments-section next-appointment-card">
+    <div class="section-header">
+        <div>
+            <h2>Próxima cita</h2>
+            <p id="nextAppointmentDetails">
+                Buscando próxima cita...
+            </p>
+        </div>
+
+        <strong id="nextAppointmentTime">--:--</strong>
+    </div>
+</section>
+
+                <!-- TABLA DE RESERVAS -->
+                <section class="appointments-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Reservas</h2>
+                            <p>Consulta y administra tus citas.</p>
+                        </div>
+
+                        <button id="refreshButton" type="button">
+                            Actualizar
+                        </button>
+                    </div>
+
+                    <div id="message" class="message"></div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Teléfono</th>
+                                    <th>Servicio</th>
+                                    <th>Fecha</th>
+                                    <th>Hora</th>
+                                    <th>Precio</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="appointmentsTable">
+                                <tr>
+                                    <td colspan="8">Cargando citas...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- =====================================
+                 VISTA DE CLIENTES
+            ====================================== -->
+            <div id="clientsView" hidden>
+
+                <section class="appointments-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Clientes registrados</h2>
+                            <p>Consulta la información de tus clientes.</p>
+                        </div>
+
+                        <button id="refreshClientsButton" type="button">
+                            Actualizar
+                        </button>
+                    </div>
+
+                    <div id="clientsMessage" class="message"></div>
+
+                    <div class="clients-search-container">
+                        <span class="clients-search-icon">⌕</span>
+                        <input
+                            type="search"
+                            id="clientSearchInput"
+                            placeholder="Buscar por nombre o teléfono..."
+                            autocomplete="off"
+                        >
+                        <button
+                            type="button"
+                            id="clearClientSearch"
+                            class="clear-client-search"
+                            hidden
+                            aria-label="Limpiar búsqueda"
+                        >
+                            ×
+                        </button>
+                    </div>
+
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre del cliente</th>
+                                    <th>Teléfono</th>
+                                    <th>Fecha de registro</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="clientsTable">
+                                <tr>
+                                    <td colspan="4">Cargando clientes...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+             
+<!-- =====================================
+     VISTA DE INGRESOS
+====================================== -->
+<section id="incomesView" hidden>
+
+    <!-- FILTRO DE FECHAS -->
+    <section class="income-toolbar">
+
+        <div>
+            <label for="incomeStartDate">Desde</label>
+            <input type="date" id="incomeStartDate">
+        </div>
+
+        <div>
+            <label for="incomeEndDate">Hasta</label>
+            <input type="date" id="incomeEndDate">
+        </div>
+
+        <button type="button" id="filterIncomeButton">
+            Filtrar periodo
+        </button>
+
+    </section>
+
+    <!-- RESUMEN -->
+    <section class="income-overview">
+
+        <h2 class="stats-heading">Resumen de ingresos</h2>
+
+        <article class="income-total-card">
+            <div>
+                <span>Total del periodo seleccionado</span>
+                <strong id="incomeTotal">S/ 0.00</strong>
+                <small id="incomePaymentCount">0 pagos registrados</small>
+            </div>
+            <div class="income-total-icon">S/</div>
+        </article>
+
+        <div class="income-breakdown">
+
+            <article class="income-card">
+                <span>En efectivo</span>
+                <strong id="incomeCash">S/ 0.00</strong>
+            </article>
+
+            <article class="income-card">
+                <span>Por Yape</span>
+                <strong id="incomeYape">S/ 0.00</strong>
+            </article>
+
+        </div>
+
+        <div class="income-period-summary">
+
+            <div>
+                <span>Hoy</span>
+                <strong id="incomeToday">S/ 0.00</strong>
+            </div>
+
+            <div>
+                <span>Últimos 7 días</span>
+                <strong id="incomeWeek">S/ 0.00</strong>
+            </div>
+
+            <div>
+                <span>Este mes</span>
+                <strong id="incomeMonth">S/ 0.00</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- HISTORIAL DE PAGOS -->
+    <section class="income-section">
+
+        <div class="income-history-header">
+            <div>
+                <h2>Historial de pagos</h2>
+                <p>Consulta los pagos registrados.</p>
+            </div>
+        </div>
+
+        <p id="incomeMessage" class="message">
+            Cargando pagos...
+        </p>
+
+        <div class="table-container">
+            <table class="income-history-table">
+
+                <thead>
+                    <tr>
+                        <th>Fecha de pago</th>
+                        <th>Cliente</th>
+                        <th>Servicio</th>
+                        <th>Método</th>
+                        <th>Monto</th>
+                        <th>Detalles</th>
+                    </tr>
+                </thead>
+
+                <tbody id="incomePaymentsTable">
+                    <tr>
+                        <td colspan="5">Cargando pagos...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+</section>
+
+
+<div id="settingsView" hidden>
+
+    <div class="settings-layout">
+
+        <div class="settings-left-column">
+
+            <form id="settingsForm" class="settings-form">
+
+                <!-- INFORMACIÓN DEL NEGOCIO -->
+                <section class="appointments-section settings-card business-info-card settings-collapsed">
+
+                    <div
+                        class="section-header settings-card-header"
+                        role="button"
+                        tabindex="0"
+                        aria-expanded="false"
+                        data-settings-toggle="true"
+                    >
+                        <div class="settings-heading">
+                            <span class="settings-heading-icon" aria-hidden="true">▣</span>
+
+                            <div>
+                                <h2>Información del negocio</h2>
+                                <p>Datos generales de tu barbería.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-fields business-info-fields">
+
+                        <div class="form-group">
+                            <label for="businessName">
+                                Nombre del negocio
+                            </label>
+
+                            <input
+                                type="text"
+                                id="businessName"
+                                name="business_name"
+                                placeholder="Ingresa el nombre de la barbería"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="businessAddress">
+                                Dirección
+                            </label>
+
+                            <input
+                                type="text"
+                                id="businessAddress"
+                                name="address"
+                                placeholder="Ingresa la dirección de la barbería"
+                            >
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- REGLAS DE RESERVAS -->
+                <section class="appointments-section settings-card booking-rules-card settings-collapsed">
+
+                    <div
+                        class="section-header settings-card-header"
+                        role="button"
+                        tabindex="0"
+                        aria-expanded="false"
+                        data-settings-toggle="true"
+                    >
+                        <div class="settings-heading">
+                            <span class="settings-heading-icon" aria-hidden="true">⬡</span>
+
+                            <div>
+                                <h2>Reglas de reservas</h2>
+                                <p>Define las condiciones para reservar.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-fields booking-rules-fields">
+
+                        <!-- ANTICIPACIÓN MÍNIMA -->
+                        <div class="form-group rule-field">
+
+                            <label for="minimumAdvance">
+                                <span class="rule-icon" aria-hidden="true">▦</span>
+                                <span>Anticipación mínima</span>
+                            </label>
+
+                            <div class="rule-input-wrap">
+
+                                <input
+                                    type="number"
+                                    id="minimumAdvance"
+                                    name="minimum_advance_minutes"
+                                    min="0"
+                                    step="1"
+                                    required
+                                >
+
+                                <span class="rule-suffix">minutos</span>
+
+                            </div>
+                        </div>
+
+                        <!-- LÍMITE DE CANCELACIÓN -->
+                        <div class="form-group rule-field">
+
+                            <label for="cancellationLimit">
+                                <span class="rule-icon" aria-hidden="true">×</span>
+                                <span>Límite de cancelación</span>
+                            </label>
+
+                            <div class="rule-input-wrap">
+
+                                <input
+                                    type="number"
+                                    id="cancellationLimit"
+                                    name="cancellation_limit_minutes"
+                                    min="0"
+                                    step="1"
+                                    required
+                                >
+
+                                <span class="rule-suffix">minutos</span>
+
+                            </div>
+                        </div>
+
+                        <!-- RECORDATORIO -->
+                        <div class="form-group rule-field">
+
+                            <label for="reminderMinutes">
+                                <span class="rule-icon" aria-hidden="true">♧</span>
+                                <span>Recordatorio de cita</span>
+                            </label>
+
+                            <div class="rule-input-wrap">
+
+                                <input
+                                    type="number"
+                                    id="reminderMinutes"
+                                    name="reminder_minutes"
+                                    min="0"
+                                    step="1"
+                                    required
+                                >
+
+                                <span class="rule-suffix">minutos</span>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <div id="settingsMessage" class="message settings-message"></div>
+
+            </form>
+        </div>
+
+        <!-- HORARIOS DE ATENCIÓN -->
+        <section class="appointments-section settings-card business-hours-panel">
+
+            <div class="section-header settings-card-header">
+
+                <div class="settings-heading">
+                    <span class="settings-heading-icon" aria-hidden="true">◷</span>
+
+                    <div>
+                        <h2>Horarios de atención</h2>
+                        <p>Define los días y el horario de la barbería.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LOS HORARIOS SE GENERAN DESDE app.js -->
+            <div id="businessHoursContainer" class="business-hours-list">
+                <p>Cargando horarios...</p>
+            </div>
+
+            <div id="businessHoursMessage" class="message"></div>
+
+        </section>
+
+        <!-- BARRA DE GUARDADO -->
+        <div class="settings-save-bar">
+
+            <button
+                type="submit"
+                id="saveSettingsButton"
+                class="settings-save-button"
+                form="settingsForm"
+            >
+                <span aria-hidden="true">✓</span>
+                Guardar cambios
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+        </main>
+
+        <!-- =====================================
+             MODAL PARA REPROGRAMAR CITAS
+        ====================================== -->
+        <div id="rescheduleModal" class="modal-overlay" hidden>
+
+            <div class="modal-content">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Reprogramar cita</h2>
+                        <p>Selecciona la nueva fecha y hora de atención.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="closeRescheduleButton"
+                        class="cancel-button"
+                    >
+                        Cerrar
+                    </button>
+                </div>
+
+                <form id="rescheduleForm">
+
+                    <input type="hidden" id="rescheduleAppointmentId">
+
+                    <div class="form-group">
+                        <label for="newAppointmentDate">Nueva fecha</label>
+                        <input type="date" id="newAppointmentDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newAppointmentTime">Nueva hora</label>
+                        <input type="time" id="newAppointmentTime" required>
+                    </div>
+
+                    <div id="rescheduleMessage" class="message"></div>
+
+                    <div class="modal-actions">
+
+                        <button type="submit" id="saveRescheduleButton">
+                            Guardar nueva fecha
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelRescheduleButton"
+                            class="cancel-button"
+                        >
+                            Volver
+                        </button>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+
+<!-- MODAL DE DETALLES DEL CLIENTE -->
+<div id="clientDetailsModal" class="modal-overlay" hidden>
+
+    <div class="modal-content client-details-content">
+
+        <div class="section-header">
+            <div>
+                <h2>Detalles del cliente</h2>
+                <p>Información completa del cliente registrado.</p>
+            </div>
+
+            <button type="button" id="closeClientDetailsButton">
+                Cerrar
+            </button>
+        </div>
+
+        <div class="client-details-profile">
+            <div id="clientDetailsInitial" class="client-details-avatar">A</div>
+
+            <div>
+                <h3 id="clientDetailsName">Nombre del cliente</h3>
+                <span id="clientDetailsCode">Cliente #0</span>
+            </div>
+        </div>
+
+        <div class="client-details-information">
+            <h3>Información personal</h3>
+
+            <div class="client-detail-row">
+                <span>Teléfono</span>
+                <strong id="clientDetailsPhone">-</strong>
+            </div>
+
+            <div class="client-detail-row">
+                <span>Fecha de registro</span>
+                <strong id="clientDetailsDate">-</strong>
+            </div>
+        </div>
+
+        <div class="client-loyalty-preview">
+            <h3>Fidelización 5+1</h3>
+            <strong>0 / 5</strong>
+            <p>El seguimiento de servicios se habilitará al implementar el sistema de fidelización.</p>
+        </div>
+
+        <button
+            type="button"
+            id="closeClientDetailsFooter"
+            class="client-details-close-footer"
+        >
+            Cerrar detalles
+        </button>
+
+    </div>
+</div>
+
+
+    </div>
+
+    <!-- JAVASCRIPT ORIGINAL -->
+    <script src="app.js"></script>
+
+    <!-- ACCESO Y SALIDA DEL PANEL -->
+    <script>
+        // INGRESAR AL PANEL
+        document.getElementById('enterPanelButton').addEventListener('click', function () {
+            document.getElementById('welcomeScreen').hidden = true;
+            document.getElementById('adminPanel').hidden = false;
+        });
+
+        // SALIR DEL PANEL
+        document.getElementById('exitPanelButton').addEventListener('click', function () {
+            document.getElementById('adminPanel').hidden = true;
+            document.getElementById('welcomeScreen').hidden = false;
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'instant'
+            });
+        });
+    </script>
+
+</body>
+</html>
